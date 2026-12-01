@@ -5,13 +5,8 @@ public class StageObjectsToggle : MonoBehaviour
 {
     [SerializeField] private GameManager gameLoop;
 
-    [Header("На какой стадии сработает переключение")]
     [SerializeField] private GameStage targetStage = GameStage.Forging;
-
-    [Header("Что включить, когда эта стадия началась")]
     [SerializeField] private List<GameObject> objectsToEnable = new();
-
-    [Header("Что выключить, когда эта стадия началась")]
     [SerializeField] private List<GameObject> objectsToDisable = new();
 
     private void Awake()

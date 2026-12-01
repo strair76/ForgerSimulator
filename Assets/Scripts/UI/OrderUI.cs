@@ -7,7 +7,7 @@ public class OrderUI : MonoBehaviour
     [SerializeField] private GameManager gameLoop;
     [SerializeField] private CameraStationManager cameraManager;
 
-    [Header("Дочерняя панель, которую будем скрывать/показывать")]
+    [Header("Панель")]
     [SerializeField] private GameObject orderPanel;
     [SerializeField] private bool hideOnStart = true;
     [SerializeField] private bool showOnNewOrder = true;
@@ -20,11 +20,7 @@ public class OrderUI : MonoBehaviour
 
     private void Awake()
     {
-        if (orderPanel == gameObject)
-        {
-            Debug.LogError("OrderPanel должен быть ДОЧЕРНИМ объектом, а не тем же объектом, где висит OrderUI!", this);
-            return;
-        }
+        if (orderPanel == gameObject)return;
 
         if (hideOnStart && orderPanel != null)
         {
@@ -95,10 +91,10 @@ public class OrderUI : MonoBehaviour
         if (order == null || order.Template == null) return;
 
         if (monsterNameText != null)
-            monsterNameText.text = order.Template.monsterName;
+            monsterNameText.text = $"Монстр: {order.Template.monsterName}" ;
 
         if (priceText != null)
-            priceText.text = $"{order.FinalPrice} крон";
+            priceText.text = $"Плата: {order.FinalPrice} крон";
 
         if (monsterReferenceImage != null)
         {

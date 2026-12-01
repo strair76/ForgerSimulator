@@ -17,8 +17,7 @@ public class CrucibleContainer : MonoBehaviour, IInteractable
     [SerializeField] private float gracePeriodSeconds = 4f;     
     [SerializeField] private float qualityLossPerSecond = 5f;   
     [SerializeField, Range(0f, 100f)] private float minQuality = 60f;
-    [SerializeField] private float maxPourWaitTime = 25f;       
-    [SerializeField] private TMP_Text pourTimerText;            
+    [SerializeField] private float maxPourWaitTime = 25f;                  
     [SerializeField] private SmeltingStageManager smeltingStageManager;
     
 
@@ -44,23 +43,13 @@ public class CrucibleContainer : MonoBehaviour, IInteractable
     private Quaternion _tableLocalRot;
     private float _moltenWaitTimer;
     private float _hideAtTime;
-    private bool _isPourWaitActive;
 
     private void Awake()
     {
         _mainCollider = GetComponentInChildren<Collider>();
-        if (smeltingStageManager == null) smeltingStageManager = FindFirstObjectByType<SmeltingStageManager>();
         if (moltenMetalVisual != null) moltenMetalVisual.SetActive(false);
     }
 
-    private void OnDisable()
-    {
-        if (_isPourWaitActive && pourTimerText != null)
-        {
-            pourTimerText.text = "";
-        }
-        _isPourWaitActive = false;
-    }
 
     private void Update()
     {
@@ -69,10 +58,9 @@ public class CrucibleContainer : MonoBehaviour, IInteractable
         {
             _moltenWaitTimer += Time.deltaTime;
 
-            if (pourTimerText != null && maxPourWaitTime > 0f)
+            if (maxPourWaitTime > 0f)
             {
                 int secondsLeft = Mathf.CeilToInt(Mathf.Max(0f, maxPourWaitTime - _moltenWaitTimer));
-                pourTimerText.text = $"Залейте в форму: {secondsLeft} с";
             }
 
             if (_moltenWaitTimer > gracePeriodSeconds)
@@ -96,15 +84,7 @@ public class CrucibleContainer : MonoBehaviour, IInteractable
 
     private void FailPourByTimeout()
     {
-        _isPourWaitActive = false;
         IsMoltenReady = false;
-
-        if (pourTimerText != null)
-        {
-            pourTimerText.text = "Металл застыл в тигле! Плавьте заново.";
-        }
-
-        Debug.Log("Вы не успели залить металл в форму! Расплав застыл.");
 
         if (smeltingStageManager != null)
         {
@@ -141,6 +121,10 @@ public class CrucibleContainer : MonoBehaviour, IInteractable
 
         ingot.DropIntoCrucible(transform, dropPos);
         _ingots.Add(ingot);
+
+        if (_ingots.Count >= maxIngots)
+        TutorialManager.Instance?.CompleteStep(TutorialStep.FillCrucible);
+        
         return true;
     }
 
@@ -184,7 +168,6 @@ public class CrucibleContainer : MonoBehaviour, IInteractable
     {
         IsInForge = false;
         IsMoltenReady = true;
-        _isPourWaitActive = true;
         Metal1 = m1;
         Metal2 = m2;
         CurrentQuality = qualityAfterSmelting;
@@ -223,10 +206,8 @@ public class CrucibleContainer : MonoBehaviour, IInteractable
         }
 
         IsMoltenReady = false;
-        _isPourWaitActive = false;
         IsPoured = true;
 
-        if (pourTimerText != null) pourTimerText.text = "";
         if (moltenMetalVisual != null) moltenMetalVisual.SetActive(false);
 
         foreach (var col in GetComponentsInChildren<Collider>()) col.enabled = false;

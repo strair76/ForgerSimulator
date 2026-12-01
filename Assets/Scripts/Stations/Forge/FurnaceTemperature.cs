@@ -24,9 +24,6 @@ public class FurnaceTemperature : MonoBehaviour
     [SerializeField] private TMP_Text currentTempText;
     [SerializeField] private string tempTextTemplate = "{temp} °C";
 
-    [Header("Свет огня в печи (необязательно)")]
-    [SerializeField] private Light forgeFireLight;
-
     public float MinTemp => minTemp;
     public float MaxTemp => maxTemp;
     public float CurrentTemp { get; private set; }
@@ -66,6 +63,8 @@ public class FurnaceTemperature : MonoBehaviour
         IsRunning = active;
         if (thermometerPanel != null) thermometerPanel.SetActive(active);
         if (active) UpdateVisuals();
+
+        SoundManager.Instance?.SetFurnaceRunning(active);
     }
 
     public void ResetToStartTemp()
@@ -104,10 +103,6 @@ public class FurnaceTemperature : MonoBehaviour
             if (currentTempText.text != formatted) currentTempText.text = formatted;
         }
 
-        if (forgeFireLight != null)
-        {
-            forgeFireLight.intensity = Mathf.Lerp(0.8f, 7f, norm);
-        }
     }
 
     public void ApplyTempSurge(float delta)

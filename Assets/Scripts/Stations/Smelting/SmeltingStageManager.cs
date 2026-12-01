@@ -10,11 +10,9 @@ public class SmeltingStageManager : MonoBehaviour
     [SerializeField] private MouseHoverInteractor hoverInteractor;
     [SerializeField] private CastingMoldSlot moldSlot;
 
-    [Header("Пустышки-шаблоны на сцене (или префабы)")]
+    [Header("Пустышки-шаблоны)")]
     [SerializeField] private List<GameObject> spawnLayouts = new();
 
-    [Header("Когда удалять копию предметов")]
-    [SerializeField] private bool destroyImmediatelyAfterSmelting = false;
 
     private GameObject _activeCopy;
     private int _lastLayoutIndex = -1;
@@ -57,7 +55,7 @@ public class SmeltingStageManager : MonoBehaviour
         {
             SpawnRandomLayout();
         }
-        else if (stage == GameStage.Order || stage == GameStage.Result || destroyImmediatelyAfterSmelting)
+        else if (stage == GameStage.Order || stage == GameStage.Result)
         {
             ClearActiveLayout();
         }
@@ -65,11 +63,7 @@ public class SmeltingStageManager : MonoBehaviour
 
     private void SpawnRandomLayout()
     {
-        if (spawnLayouts.Count == 0)
-        {
-            Debug.LogWarning("Список Spawn Layouts пуст!");
-            return;
-        }
+        if (spawnLayouts.Count == 0) return;
 
         int index = Random.Range(0, spawnLayouts.Count);
         if (spawnLayouts.Count > 1 && index == _lastLayoutIndex)

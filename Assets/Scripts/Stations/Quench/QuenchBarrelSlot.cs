@@ -15,7 +15,6 @@ public class QuenchBarrelSlot : MonoBehaviour, IInteractable
     [SerializeField] private GameObject quenchPanel;
     [SerializeField] private RectTransform needleRect;          
     [SerializeField] private RectTransform tutorialZoneRect;    
-    [SerializeField] private TMP_Text quenchStatusText;
 
     [Header("Настройки баланса и штрафов")]
     [SerializeField] private float quenchDuration = 3.5f;       
@@ -37,7 +36,6 @@ public class QuenchBarrelSlot : MonoBehaviour, IInteractable
 
     private void Awake()
     {
-        if (gameLoop == null) gameLoop = FindFirstObjectByType<GameManager>();
         if (quenchPanel != null) quenchPanel.SetActive(false);
         if (steamParticles != null) steamParticles.Stop();
     }
@@ -95,9 +93,10 @@ public class QuenchBarrelSlot : MonoBehaviour, IInteractable
         _canPullAtTime = Time.time + 0.25f; 
         IsQuenching = true;
 
+        SoundManager.Instance?.StartQuenchHiss();
+
         if (steamParticles != null) steamParticles.Play();
         if (quenchPanel != null) quenchPanel.SetActive(true);
-        if (quenchStatusText != null) quenchStatusText.text = "Закалка... Жмите ЛКМ, чтобы достать!";
 
         bool showHint = gameLoop != null && gameLoop.IsTutorialOrder;
         if (tutorialZoneRect != null)
@@ -139,30 +138,27 @@ public class QuenchBarrelSlot : MonoBehaviour, IInteractable
         if (quenchPanel != null) quenchPanel.SetActive(false);
         if (tutorialZoneRect != null) tutorialZoneRect.gameObject.SetActive(false);
 
+        TutorialManager.Instance?.CompleteStep(TutorialStep.FinishQuenching);
+        SoundManager.Instance?.StopQuenchHiss();
         
         float penalty = 0f;
-        string resultMsg = "Идеальная закалка!";
 
         if (_progress < idealMin)
         {
             float missRatio = (idealMin - _progress) / idealMin; 
             penalty = Mathf.Lerp(minPenalty, maxPenalty, missRatio);
-            resultMsg = $"Недокал! (-{Mathf.RoundToInt(penalty)}%)";
         }
         else if (_progress > idealMax)
         {
             float missRatio = (_progress - idealMax) / (1f - idealMax);
             penalty = Mathf.Lerp(minPenalty, maxPenalty, missRatio);
-            resultMsg = $"Перекал! (-{Mathf.RoundToInt(penalty)}%)";
         }
 
         float finalQuality = Mathf.Max(minQuenchQuality, _activeBlade.Quality - penalty);
-        if (quenchStatusText != null) quenchStatusText.text = resultMsg;
 
         float actualQuenchLoss = _activeBlade.Quality - finalQuality;
 if (    gameLoop != null) gameLoop.SetQuenchingLoss(actualQuenchLoss);
 
-        Debug.Log($"{resultMsg} Итоговое качество: {finalQuality:F0}%");
 
         _activeBlade.FinishQuenching(finalQuality, bladeReadyAfterQuench != null ? bladeReadyAfterQuench : transform);
         _activeBlade = null;
@@ -185,5 +181,6 @@ if (    gameLoop != null) gameLoop.SetQuenchingLoss(actualQuenchLoss);
         if (steamParticles != null) steamParticles.Stop();
         if (quenchPanel != null) quenchPanel.SetActive(false);
         if (tutorialZoneRect != null) tutorialZoneRect.gameObject.SetActive(false);
+        SoundManager.Instance?.StopQuenchHiss();
     }
 }

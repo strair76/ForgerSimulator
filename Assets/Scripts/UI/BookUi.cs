@@ -13,7 +13,7 @@ public class BookUI : MonoBehaviour
 
     public bool IsOpen => bookPanel != null && bookPanel.activeSelf;
 
-    [Header("Готовые страницы (перетащи сюда по порядку)")]
+    [Header("Готовые страницы)")]
     [SerializeField] private List<GameObject> pages = new();
 
     [Header("Кнопки перелистывания")]
@@ -61,6 +61,7 @@ public class BookUI : MonoBehaviour
     {
         if (bookPanel != null) bookPanel.SetActive(true);
         ShowPage(_currentPageIndex);
+        SoundManager.Instance?.PlayPageFlip();
     }
 
     public void CloseBook()
@@ -72,14 +73,24 @@ public class BookUI : MonoBehaviour
     public void NextPage()
     {
         if (pages.Count == 0) return;
-        ShowPage(Mathf.Min(_currentPageIndex + 1, pages.Count - 1));
+        int next = Mathf.Min(_currentPageIndex + 1, pages.Count - 1);
+        if (next != _currentPageIndex)
+        {
+            ShowPage(next);
+            SoundManager.Instance?.PlayPageFlip();
+        }
     }
 
     
     public void PrevPage()
     {
         if (pages.Count == 0) return;
-        ShowPage(Mathf.Max(_currentPageIndex - 1, 0));
+        int prev = Mathf.Min(_currentPageIndex - 1, pages.Count - 1, 0);
+        if (prev != _currentPageIndex)
+        {
+            ShowPage(prev);
+            SoundManager.Instance?.PlayPageFlip();
+        }
     }
 
     private void ShowPage(int index)

@@ -158,6 +158,8 @@ public class ForgeBladeHeating : MonoBehaviour, IInteractable
             furnace.SetActive(true);
         }
 
+        TutorialManager.Instance?.CompleteStep(TutorialStep.StartHeating);
+
         if (heatingPanel != null) heatingPanel.SetActive(true);
 
         bool showHint = gameLoop != null && gameLoop.IsTutorialOrder;
@@ -179,6 +181,7 @@ public class ForgeBladeHeating : MonoBehaviour, IInteractable
     private void FinishHeating()
     {
         StopHeatingUI();
+        TutorialManager.Instance?.CompleteStep(TutorialStep.FinishHeating);
 
         if (cameraManager != null) cameraManager.SetLocked(false);
 

@@ -12,12 +12,6 @@ public class AnvilTarget : MonoBehaviour, IInteractable
         gameLoop.CurrentStage != GameStage.Forging ||
         (anvilBlade != null && !anvilBlade.IsOnAnvil);
 
-    private void Awake()
-    {
-        if (gameLoop == null) gameLoop = FindFirstObjectByType<GameManager>();
-        if (anvilBlade == null) anvilBlade = FindFirstObjectByType<AnvilBlade>();
-    }
-
     public bool OnInteractClick(MouseHoverInteractor interactor, bool isRightClick)
     {
         if (isRightClick) return false;

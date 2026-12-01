@@ -24,7 +24,6 @@ Shader "Custom/SolidOutlineURP"
             CBUFFER_END
         ENDHLSL
 
-        // Проход 1: Невидимая маска — помечает силуэт объекта в Stencil, чтобы убрать все внутренние швы
         Pass
         {
             Name "OutlineMask"
@@ -70,7 +69,6 @@ Shader "Custom/SolidOutlineURP"
             ENDHLSL
         }
 
-        // Проход 2: Рисуем ровный контур в пикселях строго СНАРУЖИ маски
         Pass
         {
             Name "OutlineSilhouette"
@@ -78,7 +76,7 @@ Shader "Custom/SolidOutlineURP"
 
             Cull Off
             ZWrite Off
-            ZTest LEqual // Замени Always на LEqual, если хочешь чтобы другие предметы перекрывали контур
+            ZTest LEqual
 
             Stencil
             {
@@ -117,7 +115,7 @@ Shader "Custom/SolidOutlineURP"
                     dir /= len;
                 }
 
-                // Сдвигаем вершины ровно на нужное число пикселей экрана
+        
                 clipPos.xy += dir * (_OutlinePixels / _ScreenParams.xy) * clipPos.w * 2.0;
                 output.positionHCS = clipPos;
                 return output;

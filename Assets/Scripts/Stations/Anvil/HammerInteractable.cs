@@ -11,7 +11,7 @@ public class HammerInteractable : MonoBehaviour, IInteractable
     [Header("Точка возле камеры, куда переносится молот")]
     [SerializeField] private Transform hammerInHandPoint;
 
-    [Header("Лёгкая анимация взмаха при ударе")]
+    [Header("анимация взмаха при ударе")]
     [SerializeField] private Vector3 swingEulerAngle = new(-55f, 0f, 0f);
     [SerializeField] private float swingReturnSpeed = 12f;
 
@@ -33,9 +33,6 @@ public class HammerInteractable : MonoBehaviour, IInteractable
     private void Awake()
     {
         _col = GetComponent<Collider>();
-        if (gameLoop == null) gameLoop = FindFirstObjectByType<GameManager>();
-        if (anvilBlade == null) anvilBlade = FindFirstObjectByType<AnvilBlade>();
-        if (forgingMiniGame == null) forgingMiniGame = FindFirstObjectByType<ForgingMiniGame>();
 
         
         _homeParent = transform.parent;

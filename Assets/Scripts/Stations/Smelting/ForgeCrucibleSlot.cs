@@ -29,11 +29,8 @@ public class ForgeCrucibleSlot : MonoBehaviour, IInteractable
     {
         if (IsOccupied || crucible == null || crucible.IsInForge) return false;
 
-        if (crucible.Ingots.Count < 2)
-        {
-            Debug.Log("Сначала положите в тигель 2 слитка!");
-            return false;
-        }
+        if (crucible.Ingots.Count < 2) return false;
+        
 
         CurrentCrucible = crucible;
         crucible.PlaceIntoForge(crucibleSlot != null ? crucibleSlot : transform);

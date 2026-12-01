@@ -26,7 +26,7 @@ public class OrderTemplate
     public Sprite monsterReference;
     public BladeLength bladeLength = BladeLength.Medium;
 
-    [Header("Нужный сплав для проверки заказа")]
+    [Header("Нужный сплав")]
     public MetalType requiredMetal1 = MetalType.Iron;
     public MetalType requiredMetal2 = MetalType.Silver;
 
@@ -67,7 +67,6 @@ public class GameManager : MonoBehaviour
 {
     [Header("Связи и старт")]
     [SerializeField] private CameraStationManager cameraManager;
-    [SerializeField] private bool startOrderOnStart = true;
 
     [Header("База заказов")]
     [SerializeField] private List<OrderTemplate> orderTemplates = new();
@@ -86,8 +85,9 @@ public class GameManager : MonoBehaviour
     public IReadOnlyList<OrderTemplate> OrderTemplates => orderTemplates;
 
     public int OrderNumber { get; private set; }
-    public bool IsTutorialOrder => OrderNumber <= 1;
+    public bool IsTutorialOrder => TutorialManager.Instance != null ? !TutorialManager.Instance.IsCompleted : OrderNumber <= 1;
     public int TotalMoney { get; private set; }
+    private const string MoneyPrefsKey = "TotalCrowns";
 
     public event Action<ActiveOrder> OnOrderStarted;
     public event Action<GameStage> OnStageChanged;
@@ -100,9 +100,14 @@ public class GameManager : MonoBehaviour
     private float _forgingLoss;
     private float _quenchingLoss;
 
+    private void Awake()
+    {
+        TotalMoney = PlayerPrefs.GetInt(MoneyPrefsKey, 0);
+    }
+
     private void Start()
     {
-        if (startOrderOnStart) StartNewOrder();
+        StartNewOrder();
     }
 
     [ContextMenu("Создать новый заказ")]
@@ -111,6 +116,8 @@ public class GameManager : MonoBehaviour
         if (orderTemplates.Count == 0)
 
         OrderNumber++;
+
+        TutorialManager.Instance?.CompleteStep(TutorialStep.StartSecondOrder);
 
         int orderIndex = Random.Range(0, orderTemplates.Count);
         if (orderTemplates.Count > 1 && orderIndex == _lastOrderIndex)
@@ -197,6 +204,8 @@ public class GameManager : MonoBehaviour
         }
 
         TotalMoney += earned;
+        PlayerPrefs.SetInt(MoneyPrefsKey, TotalMoney);
+        PlayerPrefs.Save();
 
         var result = new OrderResultData
         {

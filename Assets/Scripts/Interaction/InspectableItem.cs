@@ -10,11 +10,6 @@ public class InspectableItem : MonoBehaviour
     private bool _isHovered;
     private bool _isSelected;
 
-    private void Awake()
-    {
-        if (outline == null) outline = GetComponentInChildren<ObjectOutline>();
-    }
-
     public void SetHovered(bool active)
     {
         _isHovered = active;

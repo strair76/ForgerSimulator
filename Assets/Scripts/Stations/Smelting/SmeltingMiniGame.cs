@@ -17,13 +17,12 @@ public class SmeltingMiniGame : MonoBehaviour
     [SerializeField] private RectTransform tutorialZoneRect;
     [SerializeField] private Image meltProgressFill;
     [SerializeField] private TMP_Text statusText;
-    [SerializeField] private TMP_Text smeltTimerText; 
 
     [Header("Шаблоны текста при плавке")]
-    [Tooltip("Доступные теги: {progress} — проценты плавки, {temp} — градусы, {quality} — качество")]
+    [Tooltip("Теги")]
     [SerializeField, TextArea(1, 2)] private string meltingTextTemplate = "Плавится... {progress}%";
-    [SerializeField, TextArea(1, 2)] private string underheatTextTemplate = "Остывает! Жмите ПКМ по мехам";
-    [SerializeField, TextArea(1, 2)] private string overheatTextTemplate = "ПЕРЕГРЕВ! Жмите ЛКМ по мехам";
+    [SerializeField, TextArea(1, 2)] private string underheatTextTemplate = "Остывает!";
+    [SerializeField, TextArea(1, 2)] private string overheatTextTemplate = "ПЕРЕГРЕВ!";
 
     [Header("Параметры плавки и качества")]
     [SerializeField] private float tempTolerance = 60f;
@@ -32,7 +31,7 @@ public class SmeltingMiniGame : MonoBehaviour
     [SerializeField] private float overheatPenaltyRate = 8f;
     [SerializeField, Range(0f, 100f)] private float minQuality = 70f; 
 
-    [Header("Случайный скачок температуры (0 или 1 раз за плавку)")]
+    [Header("Случайный скачок температуры)")]
     [SerializeField, Range(0f, 1f)] private float surgeChance = 0.6f;
     [SerializeField] private float surgeAmount = 200f;
     [SerializeField] private float surgePivotTemp = 1350f;
@@ -55,8 +54,6 @@ public class SmeltingMiniGame : MonoBehaviour
 
     private void Awake()
     {
-        if (gameLoop == null) gameLoop = FindFirstObjectByType<GameManager>();
-        if (smeltingStageManager == null) smeltingStageManager = FindFirstObjectByType<SmeltingStageManager>();
 
         if (smeltingProgressPanel != null) smeltingProgressPanel.SetActive(false);
         if (tutorialZoneRect != null) tutorialZoneRect.gameObject.SetActive(false);
@@ -96,6 +93,8 @@ public class SmeltingMiniGame : MonoBehaviour
         CurrentQuality = 100f;
         IsSmeltingActive = true;
 
+        TutorialManager.Instance?.CompleteStep(TutorialStep.StartSmelting);
+
         bool isTutorial = gameLoop != null && gameLoop.IsTutorialOrder;
 
         bool canSurge = !isTutorial || allowSurgeInTutorial;
@@ -128,10 +127,9 @@ public class SmeltingMiniGame : MonoBehaviour
 
         
         _elapsedSmeltTime += Time.deltaTime;
-        if (smeltTimerText != null && maxSmeltTime > 0f)
+        if (maxSmeltTime > 0f)
         {
             int secondsLeft = Mathf.CeilToInt(Mathf.Max(0f, maxSmeltTime - _elapsedSmeltTime));
-            smeltTimerText.text = $"Осталось: {secondsLeft} с";
         }
 
         
@@ -179,7 +177,6 @@ public class SmeltingMiniGame : MonoBehaviour
 
     private void FailSmeltingByTimeout()
     {
-        Debug.Log("Плавка шла слишком долго! Сплав испорчен, нужно переплавить заново.");
         StopSmelting();
 
         if (smeltingStageManager != null)
@@ -237,7 +234,8 @@ public class SmeltingMiniGame : MonoBehaviour
             forgeSlot.ClearSlot();
         }
 
-        Debug.Log($"Плавка завершена! Сплав: {_metal1} + {_metal2}, Качество: {CurrentQuality:F0}%");
+        TutorialManager.Instance?.CompleteStep(TutorialStep.FinishSmelting);
+
         OnSmeltingCompleted?.Invoke(_metal1, _metal2, CurrentQuality);
     }
 

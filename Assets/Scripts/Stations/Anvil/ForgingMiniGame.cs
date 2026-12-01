@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using TMPro;
+using Unity.Cinemachine;
 
 public class ForgingMiniGame : MonoBehaviour
 {
@@ -20,6 +21,10 @@ public class ForgingMiniGame : MonoBehaviour
     [SerializeField] private Image forgeProgressFill;       
     [SerializeField] private TMP_Text hitsLeftText;
     [SerializeField] private TMP_Text feedbackText;
+
+    [Header("Тряска камеры при ударе")]
+    [SerializeField] private CinemachineImpulseSource impulseSource;
+    [SerializeField] private float shakeStrength = 0.35f; // Сила тряски
 
     [Header("Общие настройки ударов и цели")]
     [SerializeField] private float arrowSpeed = 1.8f;
@@ -85,6 +90,8 @@ public class ForgingMiniGame : MonoBehaviour
         _arrowTimer = 0f;
         _nextHitAllowedTime = Time.time + 0.15f;
 
+        TutorialManager.Instance?.CompleteStep(TutorialStep.StartForging);
+
         if (hammer != null) hammer.MoveToHand();
         if (forgingPanel != null) forgingPanel.SetActive(true);
         if (feedbackText != null) feedbackText.text = "Попадите в центр!";
@@ -131,32 +138,30 @@ public class ForgingMiniGame : MonoBehaviour
 
         if (hammer != null) hammer.TriggerSwing();
 
+        SoundManager.Instance?.PlayHammerHit();
         
         float dist = Mathf.Abs(arrowPos - 0.5f);
         float gained = 0f;
-        string label = "Мимо!";
 
-        if (dist <= zone1HalfWidth)
-        {
-            gained = zone1Points;
-            label = "В яблочко!";
-        }
-        else if (dist <= zone2HalfWidth)
-        {
-            gained = zone2Points;
-            label = "Хорошо!";
-        }
-        else if (dist <= zone3HalfWidth)
-        {
-            gained = zone3Points;
-            label = "Слабо!";
-        }
+        if (dist <= zone1HalfWidth) gained = zone1Points;
+
+        else if (dist <= zone2HalfWidth) gained = zone2Points;
+
+        else if (dist <= zone3HalfWidth) gained = zone3Points;
+
 
         _currentPoints += gained;
 
-        if (feedbackText != null)
+        if (impulseSource != null)
         {
-            feedbackText.text = $"{label} (+{gained})";
+            Vector3 randomDir = new Vector3(
+                Random.Range(-1f, 1f),
+                Random.Range(-1f, -0.3f),
+                Random.Range(-0.4f, 0.4f)
+            ).normalized;
+
+            float hitFactor = zone1Points > 0f ? (0.6f + (gained / zone1Points) * 0.6f) : 1f;
+            impulseSource.GenerateImpulseWithVelocity(randomDir * (shakeStrength * hitFactor));
         }
 
         UpdateProgressUI();
@@ -183,7 +188,8 @@ public class ForgingMiniGame : MonoBehaviour
             anvilBlade.MarkAsForged();
         }
 
-        Debug.Log($"Меч выкован! Набрано {_currentPoints}/{targetPoints} очков, Качество: {anvilBlade.Quality:F0}%");
+        TutorialManager.Instance?.CompleteStep(TutorialStep.FinishForging);
+
 
         if (gameLoop != null)
         {

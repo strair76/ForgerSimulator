@@ -18,6 +18,9 @@ public class MouseHoverInteractor : MonoBehaviour
     private float _hoverTimer;
     private bool _tooltipShown;
 
+    private bool _waitMouseMoveAfterUI;
+    private Vector2 _uiExitMousePos;
+
     private void Awake()
     {
         if (mainCamera == null) mainCamera = Camera.main;
@@ -27,13 +30,31 @@ public class MouseHoverInteractor : MonoBehaviour
     {
         if (mainCamera == null || Mouse.current == null) return;
 
+        Vector2 mousePos = Mouse.current.position.ReadValue();
+        bool leftPressed = Mouse.current.leftButton.wasPressedThisFrame;
+        bool leftReleased = Mouse.current.leftButton.wasReleasedThisFrame;
+        bool rightPressed = Mouse.current.rightButton.wasPressedThisFrame;
+
         if (ignoreWhenOverUI && EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
         {
+            _waitMouseMoveAfterUI = true;
+            _uiExitMousePos = mousePos;
             SetHoveredItem(null);
             return;
         }
 
-        Ray ray = mainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+        if (leftPressed || leftReleased)
+        {
+            _waitMouseMoveAfterUI = true;
+            _uiExitMousePos = mousePos;
+        }
+
+        if (_waitMouseMoveAfterUI && Vector2.Distance(mousePos, _uiExitMousePos) >= 15f)
+        {
+            _waitMouseMoveAfterUI = false;
+        }
+
+        Ray ray = mainCamera.ScreenPointToRay(mousePos);
         IInteractable hitInteractable = null;
         InspectableItem hitInspectable = null;
 
@@ -44,7 +65,6 @@ public class MouseHoverInteractor : MonoBehaviour
             hitInteractable = hit.collider.GetComponentInParent<IInteractable>();
             hitInspectable = hit.collider.GetComponentInParent<InspectableItem>();
 
-            
             if (hitInteractable != null && !hitInteractable.CanHighlight)
             {
                 hitInspectable = null;
@@ -66,17 +86,12 @@ public class MouseHoverInteractor : MonoBehaviour
             }
         }
 
-        
-        bool leftClick = Mouse.current.leftButton.wasPressedThisFrame;
-        bool rightClick = Mouse.current.rightButton.wasPressedThisFrame;
-
-        if (rightClick)
+        if (rightPressed)
         {
-            
             bool handled = hitInteractable != null && hitInteractable.OnInteractClick(this, true);
             if (!handled) ClearSelection();
         }
-        else if (leftClick)
+        else if (leftPressed)
         {
             if (hitInteractable != null)
             {
@@ -87,39 +102,13 @@ public class MouseHoverInteractor : MonoBehaviour
                 ClearSelection();
             }
         }
-
-        if (Mouse.current.leftButton.wasPressedThisFrame)
-{
-    if (ignoreWhenOverUI && EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
-    {
-        Debug.Log("ПРИЧИНА: Мышь перекрыта UI-элементом!");
-    }
-    else
-    {
-        Ray testRay = mainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
-        if (Physics.Raycast(testRay, out RaycastHit testHit, maxDistance, raycastMask & ~(1 << 2), QueryTriggerInteraction.Ignore))
-        {
-            var inter = testHit.collider.GetComponentInParent<IInteractable>();
-            var insp = testHit.collider.GetComponentInParent<InspectableItem>();
-            Debug.Log($"Попали в '{testHit.collider.name}' | IInteractable: {(inter != null ? inter.GetType().Name : "НЕТ")} | CanHighlight: {(inter != null ? inter.CanHighlight.ToString() : "-")} | InspectableItem: {(insp != null ? "ЕСТЬ" : "НЕТ")}");
-        }
-        else
-        {
-            Debug.Log("ПРИЧИНА: Луч вообще ни в какой 3D-коллайдер не попал!");
-        }
-    }
-}
     }
 
     public void SelectItem(Component item)
     {
         ClearSelection();
         HeldItem = item;
-        if (item != null)
-        {
-            _selectedInspectable = item.GetComponentInParent<InspectableItem>()
-                                ?? item.GetComponentInChildren<InspectableItem>();
-        }
+        _selectedInspectable = item != null ? item.GetComponentInParent<InspectableItem>() : null;
         if (_selectedInspectable != null) _selectedInspectable.SetSelected(true);
     }
 
@@ -145,6 +134,7 @@ public class MouseHoverInteractor : MonoBehaviour
         if (_hoveredItem != null)
         {
             _hoveredItem.SetHovered(true);
+            TutorialManager.Instance?.CompleteStep(TutorialStep.HoverAnyItem);
         }
     }
 }

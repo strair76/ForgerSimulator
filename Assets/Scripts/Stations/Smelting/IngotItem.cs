@@ -39,7 +39,7 @@ public class IngotItem : MonoBehaviour, IInteractable
         IsInCrucible = true;
 
         
-        transform.rotation = Random.rotation;
+        
         Physics.SyncTransforms();
 
         

@@ -17,9 +17,8 @@ public class CastingMoldSlot : MonoBehaviour, IInteractable
     [SerializeField] private int blankMaterialIndex = 0;
     [SerializeField] private Color hotEmissionColor = new(1f, 0.35f, 0.02f);
     [SerializeField] private float maxEmissionIntensity = 4f;     
-    [SerializeField] private TMP_Text moldStatusText;
 
-    [Header("Связи (если не назначены — найдутся сами)")]
+    [Header("Связи)")]
     [SerializeField] private GameManager gameLoop;
     [SerializeField] private SmeltingStageManager smeltingStageManager;
 
@@ -41,9 +40,6 @@ public class CastingMoldSlot : MonoBehaviour, IInteractable
 
     private void Awake()
     {
-        if (gameLoop == null) gameLoop = FindFirstObjectByType<GameManager>();
-        if (smeltingStageManager == null) smeltingStageManager = FindFirstObjectByType<SmeltingStageManager>();
-
         _propBlock = new MaterialPropertyBlock();
         ResetMold();
     }
@@ -54,12 +50,6 @@ public class CastingMoldSlot : MonoBehaviour, IInteractable
         if (IsPouring)
         {
             _pourTimer += Time.deltaTime;
-
-            if (moldStatusText != null)
-            {
-                int sec = Mathf.CeilToInt(Mathf.Max(0f, pourDuration - _pourTimer));
-                moldStatusText.text = $"Заливка... {sec} с";
-            }
 
             if (_pourTimer >= pourDuration)
             {
@@ -76,15 +66,10 @@ public class CastingMoldSlot : MonoBehaviour, IInteractable
 
          UpdateBlankHeatVisual(1f - t);
 
-        if (moldStatusText != null)
-        {
-            moldStatusText.text = $"Остывает... {Mathf.CeilToInt(coolDuration - _coolTimer)} с";
-        }
 
         if (t >= 1f)
         {
             IsCooled = true;
-            if (moldStatusText != null) moldStatusText.text = "Заготовка остыла! Можно доставать.";
             OnBlankReady?.Invoke(Metal1, Metal2, CastingQuality);
         }
     }
@@ -124,6 +109,9 @@ public class CastingMoldSlot : MonoBehaviour, IInteractable
         CastingQuality = crucible.CurrentQuality;
         if (gameLoop != null) gameLoop.SetCastingLoss(crucible.PourWaitLoss);
 
+        TutorialManager.Instance?.CompleteStep(TutorialStep.PourIntoMold);
+        SoundManager.Instance?.PlayPourMetal();
+
         crucible.MoveAndPourToMold(cruciblePourPoint != null ? cruciblePourPoint : transform);
 
         if (pourDuration <= 0f)
@@ -153,7 +141,6 @@ public class CastingMoldSlot : MonoBehaviour, IInteractable
     private void BreakBlankAndRestart()
     {
         ResetMold();
-        if (moldStatusText != null) moldStatusText.text = "Сломалась! Начинайте плавку заново.";
 
         if (smeltingStageManager != null)
         {
@@ -199,6 +186,5 @@ public class CastingMoldSlot : MonoBehaviour, IInteractable
         _coolTimer = 0f;
 
         if (blankInMoldVisual != null) blankInMoldVisual.SetActive(false);
-        if (moldStatusText != null) moldStatusText.text = "";
     }
 }

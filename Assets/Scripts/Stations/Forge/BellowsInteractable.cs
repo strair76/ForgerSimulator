@@ -5,7 +5,7 @@ public class BellowsInteractable : MonoBehaviour, IInteractable
 {
     [SerializeField] private FurnaceTemperature furnace;
 
-    [Header("Задержка между нажатиями на мехи (в секундах)")]
+    [Header("Задержка между нажатиями")]
     [SerializeField, Min(0f)] private float clickCooldown = 0.35f;
 
     [Header("Анимация сжатия мехов")]
@@ -46,6 +46,8 @@ public class BellowsInteractable : MonoBehaviour, IInteractable
     {
         if (!CanClickNow()) return;
 
+        SoundManager.Instance?.PlayBellows();
+
         furnace.PumpHeat();
         TriggerSqueeze();
     }
@@ -53,6 +55,8 @@ public class BellowsInteractable : MonoBehaviour, IInteractable
     public void OnLeftClickCool()
     {
         if (!CanClickNow()) return;
+
+        SoundManager.Instance?.PlayBellows();
 
         furnace.BlowCool();
         TriggerSqueeze();

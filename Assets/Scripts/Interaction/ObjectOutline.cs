@@ -26,11 +26,7 @@ public class ObjectOutline : MonoBehaviour
 
     private void CreateOutlineObject()
     {
-        if (outlineMaterial == null)
-        {
-            Debug.LogWarning($"Не назначен Outline Material на {name}", this);
-            return;
-        }
+        if (outlineMaterial == null) return;
 
         Mesh sourceMesh = GetComponent<MeshFilter>().sharedMesh;
         if (sourceMesh == null) return;

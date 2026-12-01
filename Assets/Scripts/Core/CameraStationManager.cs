@@ -52,11 +52,8 @@ public class CameraStationManager : MonoBehaviour
 
     private void Start()
     {
-        if (cameras.Count == 0)
-        {
-            Debug.LogWarning("Список камер пуст!");
-            return;
-        }
+        if (cameras.Count == 0) return;
+        
 
         int startIndex = cameras.FindIndex(c => c.station == defaultStation);
         SwitchToIndex(startIndex >= 0 ? startIndex : 0, instant: true);
@@ -107,11 +104,7 @@ public class CameraStationManager : MonoBehaviour
     {
         if (IsNavigationLocked) return;
         int index = cameras.FindIndex(c => c.station == target);
-        if (index < 0)
-        {
-            Debug.LogWarning($"Камера для станции {target} не добавлена в список!");
-            return;
-        }
+        if (index < 0) return;
 
         SwitchToIndex(index);
     }

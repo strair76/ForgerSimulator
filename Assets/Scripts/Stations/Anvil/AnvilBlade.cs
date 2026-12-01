@@ -28,7 +28,7 @@ public class AnvilBlade : MonoBehaviour, IInteractable
     [SerializeField] private float extraHeatPenalty = 8f;
     [SerializeField, Range(0f, 100f)] private float minForgingQuality = 50f;
 
-    [Header("Остывание (1 = максимум, 0.3 = считается остывшим, но остывает дальше до 0)")]
+    [Header("Остывание")]
     [SerializeField, Range(0f, 1f)] private float minWorkableHeat = 0.30f;
     [SerializeField, Min(0f)] private float coolRateHeatedAtForge = 0.05f;
     [SerializeField, Min(0f)] private float coolRateReadyToHammer = 0.08f;
@@ -51,7 +51,6 @@ public class AnvilBlade : MonoBehaviour, IInteractable
 
     private void Awake()
     {
-        if (gameLoop == null) gameLoop = FindFirstObjectByType<GameManager>();
         _propBlock = new MaterialPropertyBlock();
         Hide();
     }
@@ -113,6 +112,7 @@ public class AnvilBlade : MonoBehaviour, IInteractable
         MoveToPoint(defaultAnvilPoint);
         State = BladeState.Cold;
         UpdateHeatVisual(0f);
+        TutorialManager.Instance?.CompleteStep(TutorialStep.PlaceBlankOnAnvil);
 
         if (bladeVisual != null) bladeVisual.SetActive(true);
     }
@@ -127,7 +127,6 @@ public class AnvilBlade : MonoBehaviour, IInteractable
             Quality = newQuality;
 
             if (gameLoop != null) gameLoop.AddForgingLoss(actualLoss);
-            Debug.Log($"Частый нагрев ({HeatCount}-й раз)! Качество упало до {Quality:F0}%");
         }
 
         IsOnAnvil = false;

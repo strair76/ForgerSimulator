@@ -14,12 +14,6 @@ public class CounterDropSlot : MonoBehaviour, IInteractable
         anvilBlade != null &&
         anvilBlade.State == BladeState.Quenched;
 
-    private void Awake()
-    {
-        if (gameLoop == null) gameLoop = FindFirstObjectByType<GameManager>();
-        if (anvilBlade == null) anvilBlade = FindFirstObjectByType<AnvilBlade>();
-    }
-
     public bool OnInteractClick(MouseHoverInteractor interactor, bool isRightClick)
     {
         if (isRightClick) return false;

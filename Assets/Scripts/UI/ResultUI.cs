@@ -23,6 +23,14 @@ public class ResultUI : MonoBehaviour
         if (resultPanel != null) resultPanel.SetActive(false);
     }
 
+    private void Start()
+    {
+        if (hudTotalCrownsText != null && gameLoop != null)
+        {
+            hudTotalCrownsText.text = $"{gameLoop.TotalMoney} крон";
+        }
+    }
+
     private void OnEnable()
     {
         if (gameLoop != null) gameLoop.OnOrderEvaluated += ShowResult;
@@ -52,17 +60,15 @@ public class ResultUI : MonoBehaviour
         {
             qualityLossesText.text =
                 $"Потери качества:\n" +
-                $"Плавка: -{Mathf.RoundToInt(data.SmeltingLoss)}%\n" +
-                $"Литьё: -{Mathf.RoundToInt(data.CastingLoss)}%\n" +
-                $"Ковка: -{Mathf.RoundToInt(data.ForgingLoss)}%\n" +
-                $"Закалка: -{Mathf.RoundToInt(data.QuenchingLoss)}%";
+                $"Плавка: -{Mathf.RoundToInt(data.SmeltingLoss)}%\n" + $"Литьё: -{Mathf.RoundToInt(data.CastingLoss)}%\n" +
+                $"Ковка: -{Mathf.RoundToInt(data.ForgingLoss)}%\n" + $"Закалка: -{Mathf.RoundToInt(data.QuenchingLoss)}%";
         }
 
         if (finalQualityText != null)
             finalQualityText.text = $"Итоговое качество: {Mathf.RoundToInt(data.FinalQuality)}%";
 
         if (earnedCrownsText != null)
-            earnedCrownsText.text = $"+{data.EarnedCrowns} крон (Всего: {data.TotalCrowns})";
+            earnedCrownsText.text = $"+{data.EarnedCrowns} крон";
 
         if (hudTotalCrownsText != null)
             hudTotalCrownsText.text = $"{data.TotalCrowns} крон";
